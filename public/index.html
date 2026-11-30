@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Gold Advisor</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--line:#30394c;--gold:#e8bd62;--muted:#aab4c6;--green:#74d69a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#111827,#0d1018);color:#f4f6fb;font:16px system-ui, sans-serif}
+main{max-width:1050px;margin:auto;padding:24px 16px 60px}.hero{padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#222c42,#171c29)}
+h1{margin:0;color:var(--gold);font-size:clamp(28px,5vw,42px)}h2{font-size:20px;margin:0 0 14px}.sub{color:var(--muted)}.market{display:inline-block;padding:6px 10px;border-radius:20px;background:#263b31;color:var(--green);font-size:13px;margin-top:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button{cursor:pointer;border:1px solid var(--line);background:#252e40;color:#fff;padding:10px 14px;border-radius:10px;font-weight:600}button.active,button.primary{background:#8b6828;border-color:#c49a4c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}.big{font-size:28px;color:var(--gold);font-weight:750}.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}input,select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#111827;color:#fff;margin:5px 0 12px}
+label{font-size:13px;color:var(--muted)}.status{padding:12px;border-radius:10px;background:#17283a;color:#b8d9ff;margin-top:12px;white-space:pre-wrap}.good{color:var(--green)}.bad{color:#ff9b9b}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}a{color:#f1ca79}section[hidden]{display:none}.foot{color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body><main>
+<header class="hero">
+  <h1>⚔ WoW Gold Advisor</h1>
+  <div class="sub">Assistant économique communautaire pour World of Warcraft: Forever</div>
+  <div class="market">Americas · Normal · Alliance · marché partagé</div>
+</header>
+<nav>
+  <button class="active" data-tab="home">Tableau de bord</button>
+  <button data-tab="craft">Crafting</button>
+  <button data-tab="deals">Bonnes affaires</button>
+  <button data-tab="disenchant">Désenchantement</button>
+  <button data-tab="profile">Mon personnage</button>
+</nav>
+
+<section id="home">
+ <div class="grid">
+  <div class="card"><div class="muted">Marché sélectionné</div><div class="big" style="font-size:21px">Normal Alliance US</div><div class="muted">forever.normal.alliance.us</div></div>
+  <div class="card"><div class="muted">État de l'API</div><div id="apiState" class="big" style="font-size:21px">Vérification…</div><div id="apiInfo" class="muted">Connexion à AHledger</div></div>
+  <div class="card"><div class="muted">Mon objectif de PO</div><div class="big" id="goalDisplay">90 PO</div><div class="muted">Profil enregistré sur cet appareil</div></div>
+ </div>
+ <div class="card">
+  <h2>Profil rapide</h2>
+  <div class="grid">
+   <div><label>Classe / spécialisation</label><select id="class"><option>Mage Givre</option><option>Mage Feu</option><option>Mage Arcane</option><option>Guerrier</option><option>Prêtre</option><option>Voleur</option><option>Paladin</option><option>Chasseur</option><option>Démoniste</option><option>Druide</option></select></div>
+   <div><label>Niveau</label><input id="level" type="number" min="1" max="60" value="40"></div>
+   <div><label>Or actuel (PO)</label><input id="gold" type="number" min="0" step=".01" value="30"></div>
+   <div><label>Objectif (PO)</label><input id="goal" type="number" min="0" step=".01" value="90"></div>
+   <div><label>Couture</label><input id="tailoring" type="number" min="0" max="300" value="175"></div>
+   <div><label>Enchantement</label><input id="enchanting" type="number" min="0" max="300" value="175"></div>
+  </div>
+  <button class="primary" id="saveProfile">Enregistrer mon profil</button>
+  <div id="profileMsg" class="muted"></div>
+ </div>
+ <div class="card">
+  <h2>Prix d'un objet</h2>
+  <label>ID de l'objet WoW</label><input id="itemId" type="number" value="2589" placeholder="Ex. 2589 = Linen Cloth">
+  <button class="primary" id="checkPrice">Consulter le prix</button>
+  <div id="priceResult" class="status">Entre un identifiant d'objet puis lance la recherche.</div>
+ </div>
+</section>
+
+<section id="craft" hidden>
+ <div class="card"><h2>Rentabilité du crafting</h2>
+ <label>Profession</label><select id="profession"><option>Tailoring</option><option>Enchanting</option><option>Blacksmithing</option><option>Leatherworking</option><option>Engineering</option><option>Alchemy</option></select>
+ <button class="primary" id="loadCraft">Charger les recettes rentables</button>
+ <div id="craftResult" class="status">Les marges sont calculées à partir des données du marché. Les recettes sans prix ne sont pas forcément rentables.</div></div>
+</section>
+
+<section id="deals" hidden>
+ <div class="card"><h2>Scanner les bonnes affaires</h2>
+ <div class="grid"><div><label>Remise minimale par rapport à la médiane 30 jours</label><select id="discount"><option>15</option><option selected>25</option><option>35</option><option>50</option><option>70</option></select></div><div><label>Unités minimum en vente</label><select id="units"><option>1</option><option selected>5</option><option>20</option><option>100</option></select></div></div>
+ <button class="primary" id="loadDeals">Rechercher les bonnes affaires</button><div id="dealsResult" class="status">Aucune recherche lancée.</div></div>
+</section>
+
+<section id="disenchant" hidden>
+ <div class="card"><h2>Opportunités de désenchantement</h2>
+ <button class="primary" id="loadDE">Analyser les objets</button><div id="deResult" class="status">Compare la valeur d'achat de l'équipement avec la valeur attendue de ses composants.</div></div>
+</section>
+
+<section id="profile" hidden>
+ <div class="card"><h2>Ton profil</h2><p>Les informations de personnage sont conservées uniquement dans le stockage local de ton navigateur. Aucun compte ni mot de passe n'est demandé.</p><p class="muted">Cette version publique ne synchronise pas encore les profils entre appareils.</p><button id="resetProfile">Réinitialiser le profil local</button></div>
+</section>
+
+<div class="foot">
+  Les prix sont des instantanés du marché et ne garantissent pas une vente. Les données de marché sont fournies par <a href="https://ahledger.com" rel="nofollow noopener" target="_blank">AHledger</a>. WoW Gold Advisor est un projet communautaire indépendant, non affilié à Blizzard Entertainment.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api=async(path)=>{const r=await fetch(path);const t=await r.text();let d;try{d=JSON.parse(t)}catch{throw new Error("Réponse API non JSON ("+r.status+")")}if(!r.ok)throw new Error(d.error||"Erreur API "+r.status);return d};
+const copper=n=>(n==null?"—":(n/10000).toFixed(2)+" PO");
+function showError(id,e){$(id).textContent="Erreur : "+e.message}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==b.dataset.tab)}));
+function loadLocal(){const p=JSON.parse(localStorage.getItem("wga-profile")||"{}");for(const k of ["class","level","gold","goal","tailoring","enchanting"])if(p[k]!==undefined)$(k).value=p[k];$("goalDisplay").textContent=($("goal").value||90)+" PO"}
+$("saveProfile").onclick=()=>{const p={};for(const k of ["class","level","gold","goal","tailoring","enchanting"])p[k]=$(k).value;localStorage.setItem("wga-profile",JSON.stringify(p));$("goalDisplay").textContent=p.goal+" PO";$("profileMsg").textContent="Profil enregistré sur cet appareil."};
+$("resetProfile").onclick=()=>{localStorage.removeItem("wga-profile");location.reload()};
+async function health(){try{const d=await api("/api/health");$("apiState").textContent="Connectée";$("apiState").className="big good";$("apiInfo").textContent="AHledger · "+d.market+ (d.apiKeyConfigured?" · clé gratuite configurée":" · sans clé (quota public)")}catch(e){$("apiState").textContent="Indisponible";$("apiState").className="big bad";$("apiInfo").textContent=e.message}}
+$("checkPrice").onclick=async()=>{const id=$("itemId").value;const box=$("priceResult");box.textContent="Chargement…";try{const d=await api("/api/prices?item="+encodeURIComponent(id)+"&range=7d");const l=d.latest||{};box.innerHTML="";const rows=[["Objet",d.item?.name||"Inconnu"],["Dernier minimum",copper(l.minBuyout)],["Médiane actuelle",copper(l.median)],["Quantité listée",l.quantity??"—"],["Médiane 7 jours",copper(l.median7d)],["Observé le",l.observedAt||"—"]];const table=document.createElement("table");for(const [a,b] of rows){const tr=document.createElement("tr"),td1=document.createElement("td"),td2=document.createElement("td");td1.textContent=a;td2.textContent=b;tr.append(td1,td2);table.append(tr)}box.append(table);const credit=document.createElement("p");credit.innerHTML='Prices from <a href="https://ahledger.com" rel="nofollow noopener" target="_blank">AHledger</a>';box.append(credit)}catch(e){showError("priceResult",e)}};
+$("loadCraft").onclick=async()=>{const box=$("craftResult");box.textContent="Chargement…";try{const d=await api("/api/crafting?profession="+encodeURIComponent($("profession").value));if(!d.recipes?.length){box.textContent=d.marketStatus==="scanned"?"Aucune recette tarifée pour ce filtre.":"Marché sans données de scan.";return}const table=document.createElement("table");const head=document.createElement("tr");["Recette","Compétence","Coût","Marge","Ventes/j"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th)});table.append(head);d.recipes.slice(0,60).forEach(x=>{const tr=document.createElement("tr");[x.recipe?.name||"?",x.recipe?.skillRequired??"—",copper(x.cost),copper(x.margin),x.resultSalesPerDay??"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});table.append(tr)});box.innerHTML="";box.append(table);const p=document.createElement("p");p.innerHTML='Prices from <a href="https://ahledger.com" rel="nofollow noopener" target="_blank">AHledger</a>';box.append(p)}catch(e){showError("craftResult",e)}};
+$("loadDeals").onclick=async()=>{const box=$("dealsResult");box.textContent="Chargement…";try{const d=await api("/api/deals?discount="+$("discount").value+"&units="+$("units").value+"&limit=60");if(!d.deals?.length){box.textContent=d.marketStatus==="scanned"?"Aucune affaire selon ces filtres.":"Pas encore de scan disponible.";return}const table=document.createElement("table");const head=document.createElement("tr");["Objet","Économie","Ventes/j"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th)});table.append(head);d.deals.slice(0,60).forEach(x=>{const tr=document.createElement("tr");[x.item?.name||"?",copper(x.saving),x.salesPerDay??"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});table.append(tr)});box.innerHTML="";box.append(table);const p=document.createElement("p");p.innerHTML='Prices from <a href="https://ahledger.com" rel="nofollow noopener" target="_blank">AHledger</a>';box.append(p)}catch(e){showError("dealsResult",e)}};
+$("loadDE").onclick=async()=>{const box=$("deResult");box.textContent="Chargement…";try{const d=await api("/api/disenchant");if(!d.items?.length){box.textContent=d.marketStatus==="scanned"?"Aucune opportunité trouvée.":"Pas encore de scan disponible.";return}const table=document.createElement("table");const head=document.createElement("tr");["Objet","Prix","Valeur désenchantement","Écart"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th)});table.append(head);d.items.slice(0,60).forEach(x=>{const tr=document.createElement("tr");[x.item?.name||"?",copper(x.buyout),copper(x.disenchantValue),copper(x.profit)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});table.append(tr)});box.innerHTML="";box.append(table);const p=document.createElement("p");p.innerHTML='Prices from <a href="https://ahledger.com" rel="nofollow noopener" target="_blank">AHledger</a>';box.append(p)}catch(e){showError("deResult",e)}};
+loadLocal();health();
+</script>
+</body></html>
